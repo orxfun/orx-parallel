@@ -1,10 +1,10 @@
-#![allow(clippy::too_many_arguments)]
-
 use crate::infallible_use::XapUse;
 use crate::runner::ParRunner;
 use crate::sizes::SizePair;
+use core::num::NonZeroUsize;
 use orx_concurrent_iter::{ChunkPuller, ConcurrentIter};
 
+#[allow(clippy::too_many_arguments)]
 pub fn reduce<Q, U, I, M, E, X1, X2, S, F>(
     _: S,
     u: &mut U,
@@ -25,7 +25,7 @@ where
 {
     let u = u as *mut U;
 
-    let mut chunk_puller = iter.chunk_puller_by(0, th_idx);
+    let mut chunk_puller = iter.chunk_puller_by(NonZeroUsize::MIN, th_idx);
 
     let mut acc = None;
 
