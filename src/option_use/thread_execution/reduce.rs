@@ -1,11 +1,10 @@
-#![allow(clippy::too_many_arguments)]
-
 use crate::infallible_use::XapUse;
 use crate::runner::ParRunner;
 use crate::sizes::SizePair;
 use core::num::NonZeroUsize;
 use orx_concurrent_iter::{ChunkPuller, ConcurrentIter};
 
+#[allow(clippy::too_many_arguments)]
 pub fn reduce<Q, U, I, M, X1, X2, S, F>(
     _: S,
     u: &mut U,
