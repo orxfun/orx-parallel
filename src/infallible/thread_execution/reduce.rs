@@ -1,5 +1,6 @@
 use crate::infallible::xap::Xap;
 use crate::runner::ParRunner;
+use core::num::NonZeroUsize;
 use orx_concurrent_iter::{ChunkPuller, ConcurrentIter};
 
 pub fn reduce<Q, I, X, F>(th_idx: usize, state: &Q::State, iter: &I, x: X, f: F) -> Option<X::O>
@@ -9,7 +10,7 @@ where
     X: Xap<I = I::Item>,
     F: Fn(X::O, X::O) -> X::O,
 {
-    let mut chunk_puller = iter.chunk_puller_by(0, th_idx);
+    let mut chunk_puller = iter.chunk_puller_by(NonZeroUsize::MIN, th_idx);
 
     let mut acc = None;
 

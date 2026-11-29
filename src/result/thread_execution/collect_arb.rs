@@ -2,6 +2,7 @@ use crate::ParExtend;
 use crate::infallible::Xap;
 use crate::runner::ParRunner;
 use crate::sizes::SizePair;
+use core::num::NonZeroUsize;
 use orx_concurrent_iter::{ChunkPuller, ConcurrentIter};
 
 pub fn collect_arb<Q, I, M, E, X1, X2, S, P>(
@@ -23,7 +24,7 @@ where
     let mut collected = P::new_thread_values();
     let out = &mut collected;
 
-    let mut chunk_puller = iter.chunk_puller_by(0, th_idx);
+    let mut chunk_puller = iter.chunk_puller_by(NonZeroUsize::MIN, th_idx);
 
     loop {
         let chunk_size = Q::next_chunk_size(state, iter.size_hint());

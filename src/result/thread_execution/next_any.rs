@@ -1,5 +1,6 @@
 use crate::sizes::SizePair;
 use crate::{infallible::Xap, runner::ParRunner};
+use core::num::NonZeroUsize;
 use orx_concurrent_iter::{ChunkPuller, ConcurrentIter};
 
 pub fn next_any<Q, I, M, E, X1, X2, S>(
@@ -17,7 +18,7 @@ where
     X2: Xap<I = M>,
     S: SizePair<S1 = X1::Size, S2 = X2::Size>,
 {
-    let mut chunk_puller = iter.chunk_puller_by(0, th_idx);
+    let mut chunk_puller = iter.chunk_puller_by(NonZeroUsize::MIN, th_idx);
 
     loop {
         let chunk_size = Q::next_chunk_size(state, iter.size_hint());
