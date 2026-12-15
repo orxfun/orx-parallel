@@ -1,5 +1,5 @@
 use crate::extendable::par_extend_core::ParExtendCore;
-use crate::extendable::par_extend_impl::utils::ColAndPos;
+use crate::extendable::par_extend_impl::utils::{ColAndPos, IdxLen};
 use crate::{IntoParIter, IterationOrder, Par};
 use alloc::{vec, vec::Vec};
 use std::sync::Arc;
@@ -111,6 +111,60 @@ fn extend_from_ordered_thread_results_empty_iterators_ignored() {
 
     vec.extend_merge_ordered_infallibles(vec![t0]);
     assert_eq!(vec, vec![10, 20]);
+}
+
+#[test]
+fn extend_from_ordered_thread_results_panics_when_positions_undercover_values() {
+    let mut vec = vec![100, 200];
+    let result = ColAndPos {
+        values: vec![1, 2, 3],
+        positions: vec![IdxLen { idx: 0, len: 2 }],
+    };
+
+    let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        vec.extend_merge_ordered_infallibles(vec![result]);
+    }));
+
+    assert!(outcome.is_err(), "mismatched positions must be rejected");
+    assert_eq!(vec, vec![100, 200]);
+}
+
+#[test]
+fn extend_from_ordered_thread_results_panics_when_positions_overcover_values() {
+    let mut vec: Vec<i32> = vec![100, 200];
+    let result = ColAndPos {
+        values: vec![1],
+        positions: vec![IdxLen { idx: 0, len: 2 }],
+    };
+
+    let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        vec.extend_merge_ordered_infallibles(vec![result]);
+    }));
+
+    assert!(outcome.is_err(), "mismatched positions must be rejected");
+    assert_eq!(vec, vec![100, 200]);
+}
+
+#[test]
+fn extend_from_ordered_thread_results_panics_when_positions_length_overflows() {
+    let mut vec = vec![100, 200];
+    let result = ColAndPos {
+        values: vec![1, 2],
+        positions: vec![
+            IdxLen {
+                idx: 0,
+                len: usize::MAX,
+            },
+            IdxLen { idx: 1, len: 1 },
+        ],
+    };
+
+    let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        vec.extend_merge_ordered_infallibles(vec![result]);
+    }));
+
+    assert!(outcome.is_err(), "overflowing positions must be rejected");
+    assert_eq!(vec, vec![100, 200]);
 }
 
 #[test]

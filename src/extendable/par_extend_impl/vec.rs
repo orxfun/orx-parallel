@@ -103,6 +103,18 @@ impl<T: Send> ParExtendCore<T> for Vec<T> {
     }
 
     fn extend_merge_ordered_infallibles(&mut self, mut results: Vec<Self::OrderedThreadValues>) {
+        for result in &results {
+            let positions_len = result
+                .positions
+                .iter()
+                .try_fold(0usize, |total, pos| total.checked_add(pos.len));
+            assert_eq!(
+                positions_len,
+                Some(result.values.len()),
+                "positions lengths must sum to the number of collected values"
+            );
+        }
+
         let collected_len: usize = results.iter().map(|x| x.values.len()).sum();
         self.reserve(collected_len);
         let initial_len = self.len();
